@@ -9,12 +9,12 @@ on:
 
 jobs:
   build:
-    runs-on: ubicloud-standard-2-ubuntu-2404
+    runs-on: ubuntu-latest
     name: Ruby ${{ matrix.ruby }}
     strategy:
       matrix:
         ruby:
-          - '3.3.0'
+          - '4'
 
     steps:
     - uses: actions/checkout@v4
