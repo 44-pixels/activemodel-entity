@@ -69,19 +69,24 @@ module ActiveModel
         end
 
         def cast_json(value)
-          return nil if value.nil?
-          raise NotImplementedError unless value.is_a?(::Array)
-
-          value.map { |entry| element_type.cast_json(entry) }
+          cast_elements(value) { |entry| element_type.cast_json(entry) }
         end
 
         private
 
         def cast_value(value)
-          return nil if value.nil?
-          raise NotImplementedError unless value.is_a?(::Array)
+          cast_elements(value) { |entry| element_type.cast(entry) }
+        end
 
-          value.map { |entry| element_type.cast(entry) }
+        def cast_elements(value)
+          return nil if value.nil?
+          raise CastError, "must be an array" unless value.is_a?(::Array)
+
+          value.map.with_index do |entry, index|
+            yield entry
+          rescue CastError => e
+            raise CastError, "element #{index} #{e.message}"
+          end
         end
       end
     end

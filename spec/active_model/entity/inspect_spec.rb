@@ -44,10 +44,12 @@ RSpec.describe ActiveModel::Entity::Inspect do
 
   it "works" do
     person = InspectTest::Person.new(source)
-    result = <<~RESULT.strip
-      #<InspectTest::Person {"field_obj"=>{"x"=>1}, "field_big_integer"=>137, "field_boolean"=>false, "field_date"=>"2024-01-01", "field_datetime"=>"2024-01-01T01:03:07.000+00:00", "field_float"=>1.37, "field_integer"=>138, "field_string"=>"string", "field_time"=>"2024-01-01T01:03:08.000Z", "field_role"=>{"field_name"=>"nom"}, "field_roles"=>[{"field_name"=>"prenom"}], "field_integers"=>[1, 3, 7]}>
-    RESULT
+    expected = source.deep_stringify_keys.merge(
+      "field_date" => "2024-01-01",
+      "field_datetime" => "2024-01-01T01:03:07.000+00:00",
+      "field_time" => "2024-01-01T01:03:08.000Z"
+    )
 
-    expect(person.inspect).to eq(result)
+    expect(person.inspect).to eq("#<InspectTest::Person #{expected.inspect}>")
   end
 end

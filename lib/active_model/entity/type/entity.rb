@@ -54,23 +54,21 @@ module ActiveModel
         end
 
         def cast_json(value)
-          return nil if value.nil?
-          return value if value.is_a?(entity_type)
-          return entity_type.from_json(value) if value.is_a?(Hash)
-          return entity_type.from_json(value) if value.is_a?(ActionController::Parameters)
-
-          raise NotImplementedError
+          cast_entity(value) { |attributes| entity_type.from_json(attributes) }
         end
 
         private
 
         def cast_value(value)
+          cast_entity(value) { |attributes| entity_type.new(attributes) }
+        end
+
+        def cast_entity(value)
           return nil if value.nil?
           return value if value.is_a?(entity_type)
-          return entity_type.new(value) if value.is_a?(Hash)
-          return entity_type.new(value) if value.is_a?(ActionController::Parameters)
+          return yield(value) if value.is_a?(Hash) || value.is_a?(ActionController::Parameters)
 
-          raise NotImplementedError
+          raise CastError, "must be an object or an instance of #{class_name}"
         end
       end
     end
