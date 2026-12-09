@@ -6,20 +6,20 @@ module ActiveModel
     module Validations
       private
 
-      # Cast structured attributes before validators try to use them. Active Model
-      # memoizes successful casts and turns a false result into ValidationError.
       def run_validations!
-        castable = true
-        self.class.attribute_types.each do |name, type|
-          next unless type.is_a?(Type::Array) || type.is_a?(Type::Entity)
+        # Evaluate every cast before all? so errors include every malformed field.
+        casts = self.class.attribute_types.map { |name, type| castable_attribute?(name, type) }
+        casts.all? && super
+      end
 
-          @attributes.fetch_value(name)
-        rescue Type::CastError => e
-          errors.add(name, e.message)
-          castable = false
-        end
+      def castable_attribute?(name, type)
+        return true unless type.is_a?(Type::Array) || type.is_a?(Type::Entity)
 
-        castable && super
+        @attributes.fetch_value(name)
+        true
+      rescue Type::CastError => e
+        errors.add(name, e.message)
+        false
       end
     end
   end
